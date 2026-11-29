@@ -68,7 +68,8 @@ async function emptyDirectory(target: string, expected?: Awaited<ReturnType<type
     for await (const _ of await fs.opendir(target)) return false;
     const after = await handle.stat({ bigint: true }), current = await entry(target);
     if (!current || !current.isDirectory() || current.isSymbolicLink()
-      || [opened, after, current].some(stat => stat.dev !== before.dev || stat.ino !== before.ino)) throw invalid();
+      || [opened, after, current].some(stat => stat.dev !== before.dev || stat.ino !== before.ino
+        || stat.mtimeNs !== before.mtimeNs || stat.ctimeNs !== before.ctimeNs)) throw invalid();
     return true;
   } catch (error) {
     if ((error as Error).message === "workspace_git_source_unproven") throw error;
